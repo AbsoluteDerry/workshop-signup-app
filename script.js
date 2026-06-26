@@ -1,5 +1,5 @@
 
-// Select the required HTML elements
+// Select form elements
 const signupForm = document.querySelector("#signupForm");
 const fullNameInput = document.querySelector("#fullName");
 const emailInput = document.querySelector("#email");
@@ -8,12 +8,20 @@ const trackSelect = document.querySelector("#track");
 const termsCheckbox = document.querySelector("#terms");
 const messageBox = document.querySelector("#message");
 
+// Select participant list elements
 const participantList = document.querySelector("#participantList");
 const participantCount = document.querySelector("#participantCount");
+const searchInput = document.querySelector("#searchInput");
+const filterTrack = document.querySelector("#filterTrack");
 
+// Select statistics elements
+const statTotal = document.querySelector("#statTotal");
+const statFrontend = document.querySelector("#statFrontend");
+const statAverageAge = document.querySelector("#statAverageAge");
+const statPopularTrack = document.querySelector("#statPopularTrack");
 
-// Store all registered participants
-const participants = [];
+// Load saved participants
+let participants = loadParticipants();
 
 
 // Handle form submission
@@ -32,13 +40,27 @@ signupForm.addEventListener("submit", function (event) {
 
     participants.push(participant);
 
+    saveParticipants();
     renderParticipants();
+    updateStatistics();
     showSuccessMessage(participant);
     clearForm();
 });
 
 
-// Read all values from the form
+// Search participants while typing
+searchInput.addEventListener("input", function () {
+    renderParticipants();
+});
+
+
+// Filter participants by workshop track
+filterTrack.addEventListener("change", function () {
+    renderParticipants();
+});
+
+
+// Read form values
 function getFormData() {
     return {
         fullName: fullNameInput.value.trim(),
@@ -50,7 +72,7 @@ function getFormData() {
 }
 
 
-// Validate the form and return an array of errors
+// Validate form data
 function validateForm(formData) {
     const errors = [];
 
@@ -82,7 +104,7 @@ function validateForm(formData) {
 }
 
 
-// Check whether the email address is valid
+// Validate email structure
 function isValidEmail(email) {
     const emailPattern = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
@@ -90,7 +112,7 @@ function isValidEmail(email) {
 }
 
 
-// Create and return a participant object
+// Create participant object
 function createParticipant(formData) {
     return {
         id: Date.now(),
@@ -102,19 +124,41 @@ function createParticipant(formData) {
 }
 
 
-// Display all participants on the page
+// Display participants
 function renderParticipants() {
     participantList.innerHTML = "";
 
-    if (participants.length === 0) {
+    const searchText = searchInput.value.trim().toLowerCase();
+    const selectedTrack = filterTrack.value;
+
+    const visibleParticipants = participants.filter(function (participant) {
+        const matchesSearch =
+            participant.fullName.toLowerCase().includes(searchText) ||
+            participant.email.toLowerCase().includes(searchText);
+
+        const matchesTrack =
+            selectedTrack === "All" ||
+            participant.track === selectedTrack;
+
+        return matchesSearch && matchesTrack;
+    });
+
+    if (visibleParticipants.length === 0) {
         const emptyMessage = document.createElement("li");
 
         emptyMessage.className = "empty-list-message";
-        emptyMessage.textContent = "No participants have registered yet.";
+
+        if (participants.length === 0) {
+            emptyMessage.textContent =
+                "No participants have registered yet.";
+        } else {
+            emptyMessage.textContent =
+                "No participants match the search or filter.";
+        }
 
         participantList.appendChild(emptyMessage);
     } else {
-        participants.forEach(function (participant) {
+        visibleParticipants.forEach(function (participant) {
             const listItem = document.createElement("li");
             const participantInfo = document.createElement("div");
             const participantName = document.createElement("span");
@@ -153,21 +197,115 @@ function renderParticipants() {
 }
 
 
-// Delete a participant by ID
+// Delete participant
 function deleteParticipant(participantId) {
-    const participantIndex = participants.findIndex(function (participant) {
-        return participant.id === participantId;
-    });
+    const participantIndex = participants.findIndex(
+        function (participant) {
+            return participant.id === participantId;
+        }
+    );
 
     if (participantIndex !== -1) {
         participants.splice(participantIndex, 1);
     }
 
+    saveParticipants();
     renderParticipants();
+    updateStatistics();
 }
 
 
-// Clear the form after successful registration
+// Save participants in localStorage
+function saveParticipants() {
+    localStorage.setItem(
+        "workshopParticipants",
+        JSON.stringify(participants)
+    );
+}
+
+
+// Load participants from localStorage
+function loadParticipants() {
+    const savedParticipants =
+        localStorage.getItem("workshopParticipants");
+
+    if (savedParticipants === null) {
+        return [];
+    }
+
+    try {
+        const parsedParticipants = JSON.parse(savedParticipants);
+
+        if (Array.isArray(parsedParticipants)) {
+            return parsedParticipants;
+        }
+
+        return [];
+    } catch (error) {
+        return [];
+    }
+}
+
+
+// Update workshop statistics
+function updateStatistics() {
+    statTotal.textContent = participants.length;
+
+    const frontendParticipants = participants.filter(
+        function (participant) {
+            return participant.track === "Frontend";
+        }
+    );
+
+    statFrontend.textContent = frontendParticipants.length;
+
+    if (participants.length === 0) {
+        statAverageAge.textContent = "0";
+        statPopularTrack.textContent = "None";
+        return;
+    }
+
+    const totalAge = participants.reduce(
+        function (sum, participant) {
+            return sum + participant.age;
+        },
+        0
+    );
+
+    const averageAge = totalAge / participants.length;
+
+    statAverageAge.textContent = averageAge.toFixed(1);
+    statPopularTrack.textContent = findMostPopularTrack();
+}
+
+
+// Find the most popular workshop track
+function findMostPopularTrack() {
+    const trackCounts = {};
+
+    participants.forEach(function (participant) {
+        if (trackCounts[participant.track]) {
+            trackCounts[participant.track]++;
+        } else {
+            trackCounts[participant.track] = 1;
+        }
+    });
+
+    let mostPopularTrack = "None";
+    let highestCount = 0;
+
+    Object.keys(trackCounts).forEach(function (track) {
+        if (trackCounts[track] > highestCount) {
+            highestCount = trackCounts[track];
+            mostPopularTrack = track;
+        }
+    });
+
+    return mostPopularTrack;
+}
+
+
+// Clear form after successful registration
 function clearForm() {
     signupForm.reset();
     fullNameInput.focus();
@@ -181,7 +319,7 @@ function showErrorMessage(errors) {
 }
 
 
-// Display a success message
+// Display success message
 function showSuccessMessage(participant) {
     messageBox.className = "message success";
 
@@ -193,5 +331,6 @@ function showSuccessMessage(participant) {
 }
 
 
-// Display the empty participant list when the page first opens
+// Initial page rendering
 renderParticipants();
+updateStatistics();
