@@ -1,0 +1,190 @@
+```html
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Tech Workshop Sign-up App</title>
+
+    <link rel="stylesheet" href="style.css">
+</head>
+
+<body>
+    <main class="app-container">
+
+        <section class="form-section">
+            <h1>Tech Workshop Sign-up</h1>
+
+            <p class="description">
+                Complete the form below to register for a technology workshop.
+            </p>
+
+            <form id="signupForm" novalidate>
+
+                <div class="form-group">
+                    <label class="input-label" for="fullName">
+                        Full name
+                    </label>
+
+                    <input
+                        class="form-input"
+                        type="text"
+                        id="fullName"
+                        name="fullName"
+                        placeholder="Enter your full name"
+                    >
+                </div>
+
+                <div class="form-group">
+                    <label class="input-label" for="email">
+                        Email address
+                    </label>
+
+                    <input
+                        class="form-input"
+                        type="email"
+                        id="email"
+                        name="email"
+                        placeholder="Enter your email address"
+                    >
+                </div>
+
+                <div class="form-group">
+                    <label class="input-label" for="age">
+                        Age
+                    </label>
+
+                    <input
+                        class="form-input"
+                        type="number"
+                        id="age"
+                        name="age"
+                        min="1"
+                        placeholder="Enter your age"
+                    >
+                </div>
+
+                <div class="form-group">
+                    <label class="input-label" for="track">
+                        Workshop track
+                    </label>
+
+                    <select
+                        class="form-input"
+                        id="track"
+                        name="track"
+                    >
+                        <option value="">Select a workshop track</option>
+                        <option value="Frontend">Frontend</option>
+                        <option value="Backend">Backend</option>
+                        <option value="Mobile">Mobile</option>
+                        <option value="Data/AI">Data/AI</option>
+                        <option value="Other">Other</option>
+                    </select>
+                </div>
+
+                <div class="form-group checkbox-group">
+                    <input
+                        type="checkbox"
+                        id="terms"
+                        name="terms"
+                    >
+
+                    <label for="terms">
+                        I accept the terms and conditions.
+                    </label>
+                </div>
+
+                <button class="btn" type="submit">
+                    Sign Up
+                </button>
+            </form>
+
+            <div
+                id="message"
+                class="message"
+                role="alert"
+                aria-live="polite"
+            ></div>
+        </section>
+
+
+        <section class="participants-section">
+            <h2>Registered Participants</h2>
+
+            <div class="list-controls">
+
+                <div class="form-group">
+                    <label class="input-label" for="searchInput">
+                        Search by name or email
+                    </label>
+
+                    <input
+                        class="form-input"
+                        type="search"
+                        id="searchInput"
+                        placeholder="Search participants"
+                    >
+                </div>
+
+                <div class="form-group">
+                    <label class="input-label" for="filterTrack">
+                        Filter by technology
+                    </label>
+
+                    <select
+                        class="form-input"
+                        id="filterTrack"
+                    >
+                        <option value="All">All</option>
+                        <option value="Frontend">Frontend</option>
+                        <option value="Backend">Backend</option>
+                        <option value="Mobile">Mobile</option>
+                        <option value="Data/AI">Data/AI</option>
+                        <option value="Other">Other</option>
+                    </select>
+                </div>
+
+            </div>
+
+            <p id="participantCount">
+                Total participants: 0
+            </p>
+
+            <ul id="participantList"></ul>
+        </section>
+
+
+        <section class="statistics-section">
+            <h2>Workshop Statistics</h2>
+
+            <div class="statistics">
+                <p>
+                    Total participants:
+                    <strong id="statTotal">0</strong>
+                </p>
+
+                <p>
+                    Frontend participants:
+                    <strong id="statFrontend">0</strong>
+                </p>
+
+                <p>
+                    Average age:
+                    <strong id="statAverageAge">0</strong>
+                </p>
+
+                <p>
+                    Most popular track:
+                    <strong id="statPopularTrack">None</strong>
+                </p>
+            </div>
+        </section>
+
+    </main>
+
+    <script src="script.js"></script>
+</body>
+</html>
+```
