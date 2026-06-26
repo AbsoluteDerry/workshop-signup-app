@@ -1,3 +1,5 @@
+
+// Select the required HTML elements
 const signupForm = document.querySelector("#signupForm");
 const fullNameInput = document.querySelector("#fullName");
 const emailInput = document.querySelector("#email");
@@ -80,7 +82,7 @@ function validateForm(formData) {
 }
 
 
-// Check whether an email address is valid
+// Check whether the email address is valid
 function isValidEmail(email) {
     const emailPattern = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
@@ -117,26 +119,51 @@ function renderParticipants() {
             const participantInfo = document.createElement("div");
             const participantName = document.createElement("span");
             const participantDetails = document.createElement("span");
+            const deleteButton = document.createElement("button");
 
             listItem.className = "participant-item";
             participantInfo.className = "participant-info";
             participantName.className = "participant-name";
+            deleteButton.className = "delete-btn";
 
             participantName.textContent = participant.fullName;
 
             participantDetails.textContent =
                 `${participant.email} | Age: ${participant.age} | Track: ${participant.track}`;
 
+            deleteButton.textContent = "Delete";
+            deleteButton.type = "button";
+
+            deleteButton.addEventListener("click", function () {
+                deleteParticipant(participant.id);
+            });
+
             participantInfo.appendChild(participantName);
             participantInfo.appendChild(participantDetails);
 
             listItem.appendChild(participantInfo);
+            listItem.appendChild(deleteButton);
+
             participantList.appendChild(listItem);
         });
     }
 
     participantCount.textContent =
         `Total participants: ${participants.length}`;
+}
+
+
+// Delete a participant by ID
+function deleteParticipant(participantId) {
+    const participantIndex = participants.findIndex(function (participant) {
+        return participant.id === participantId;
+    });
+
+    if (participantIndex !== -1) {
+        participants.splice(participantIndex, 1);
+    }
+
+    renderParticipants();
 }
 
 
