@@ -1,5 +1,3 @@
-
-// Select the required HTML elements
 const signupForm = document.querySelector("#signupForm");
 const fullNameInput = document.querySelector("#fullName");
 const emailInput = document.querySelector("#email");
@@ -7,6 +5,13 @@ const ageInput = document.querySelector("#age");
 const trackSelect = document.querySelector("#track");
 const termsCheckbox = document.querySelector("#terms");
 const messageBox = document.querySelector("#message");
+
+const participantList = document.querySelector("#participantList");
+const participantCount = document.querySelector("#participantCount");
+
+
+// Store all registered participants
+const participants = [];
 
 
 // Handle form submission
@@ -21,11 +26,17 @@ signupForm.addEventListener("submit", function (event) {
         return;
     }
 
-    showSuccessMessage(formData);
+    const participant = createParticipant(formData);
+
+    participants.push(participant);
+
+    renderParticipants();
+    showSuccessMessage(participant);
+    clearForm();
 });
 
 
-// Read and return all form values
+// Read all values from the form
 function getFormData() {
     return {
         fullName: fullNameInput.value.trim(),
@@ -69,7 +80,7 @@ function validateForm(formData) {
 }
 
 
-// Check whether an email address has a valid structure
+// Check whether an email address is valid
 function isValidEmail(email) {
     const emailPattern = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
@@ -77,21 +88,83 @@ function isValidEmail(email) {
 }
 
 
-// Display all validation errors
+// Create and return a participant object
+function createParticipant(formData) {
+    return {
+        id: Date.now(),
+        fullName: formData.fullName,
+        email: formData.email,
+        age: formData.age,
+        track: formData.track
+    };
+}
+
+
+// Display all participants on the page
+function renderParticipants() {
+    participantList.innerHTML = "";
+
+    if (participants.length === 0) {
+        const emptyMessage = document.createElement("li");
+
+        emptyMessage.className = "empty-list-message";
+        emptyMessage.textContent = "No participants have registered yet.";
+
+        participantList.appendChild(emptyMessage);
+    } else {
+        participants.forEach(function (participant) {
+            const listItem = document.createElement("li");
+            const participantInfo = document.createElement("div");
+            const participantName = document.createElement("span");
+            const participantDetails = document.createElement("span");
+
+            listItem.className = "participant-item";
+            participantInfo.className = "participant-info";
+            participantName.className = "participant-name";
+
+            participantName.textContent = participant.fullName;
+
+            participantDetails.textContent =
+                `${participant.email} | Age: ${participant.age} | Track: ${participant.track}`;
+
+            participantInfo.appendChild(participantName);
+            participantInfo.appendChild(participantDetails);
+
+            listItem.appendChild(participantInfo);
+            participantList.appendChild(listItem);
+        });
+    }
+
+    participantCount.textContent =
+        `Total participants: ${participants.length}`;
+}
+
+
+// Clear the form after successful registration
+function clearForm() {
+    signupForm.reset();
+    fullNameInput.focus();
+}
+
+
+// Display validation errors
 function showErrorMessage(errors) {
     messageBox.className = "message error";
     messageBox.textContent = errors.join("\n");
 }
 
 
-// Display a success message with the user's data
-function showSuccessMessage(formData) {
+// Display a success message
+function showSuccessMessage(participant) {
     messageBox.className = "message success";
 
     messageBox.textContent =
-        `${formData.fullName} has been signed up for the workshop.\n` +
-        `Email: ${formData.email}\n` +
-        `Track: ${formData.track}\n` +
-        `Age: ${formData.age}`;
+        `${participant.fullName} has been signed up for the workshop.\n` +
+        `Email: ${participant.email}\n` +
+        `Track: ${participant.track}\n` +
+        `Age: ${participant.age}`;
 }
-```
+
+
+// Display the empty participant list when the page first opens
+renderParticipants();
