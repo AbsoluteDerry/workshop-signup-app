@@ -44,3 +44,5 @@ A simple web application that allows users to register for a technology workshop
 * `style.css` — application styling
 * `script.js` — validation and participant functionality
 * `README.md` — project documentation
+
+Derin D. - UITM Programming Project
